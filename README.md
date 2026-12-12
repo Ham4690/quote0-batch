@@ -1,11 +1,12 @@
 # quote0-batch
 
 [quote/0](https://dot.mindreset.tech)(e-ink スマートディスプレイ)へ、外部コンテンツを
-定期的に整形して表示するバッチ処理基盤。当面の連携対象は天気情報のみで、毎日 0 時(JST)に
+定期的に整形して表示するバッチ処理基盤。当面の連携対象は天気情報のみで、毎時
 当日の天気予報を取得してデバイスへ表示する。
 
 設計の詳細は [`docs/design-docs/`](docs/design-docs/) を参照(0001 初期構成 / 0002 天気連携 / 0003 地点名タイトル /
-0004 CI の setup-go リトライ / 0005 Canvas API 移行。0005 が 0001・0002 の Text API 記述を置き換える)。
+0004 CI の setup-go リトライ / 0005 Canvas API 移行 / 0006 毎時実行化。0005 が 0001・0002 の Text API 記述を、
+0006 が 0002・0004 の実行頻度の記述を置き換える)。
 開発フロー・PR 分割方針は [`CONTRIBUTING.md`](CONTRIBUTING.md) を参照。
 
 > 現在は **M3(天気連携)** まで実装済み。[天気 API(tsukumijima, livedoor 互換)](https://weather.tsukumijima.net)から
@@ -76,7 +77,7 @@ golangci-lint run   # v2 / standard + gofmt + goimports
 - **`ci.yml`**: PR / `main` への push で golangci-lint(go vet 内包)+ `go test ./...` を実行。
   外部 API を叩かないため secrets 不要 → fork PR でも安全に走る。
 - **`batch.yml`**: quote/0 へ実送信するワークフロー。secrets(`DOT_API_KEY` / `SERIAL_NUM`)を
-  使うため `workflow_dispatch`(手動)/ `schedule`(毎日 JST 0:00 = `0 15 * * *` UTC)のみで起動。
+  使うため `workflow_dispatch`(手動)/ `schedule`(毎時 0 分 = `0 * * * *`、0006)のみで起動。
   地点などの非秘匿設定は Actions Variables(`CITY_CODE` / `WEATHER_BASE_URL` / `WEATHER_LINK_URL`)で注入する。
   setup-go 失敗時のリトライあり(0004)。
 - **`claude.yml`**: issue / PR で `@claude` をメンションすると起動(secret `CLAUDE_CODE_OAUTH_TOKEN`)。

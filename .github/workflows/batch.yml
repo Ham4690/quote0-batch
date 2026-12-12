@@ -3,11 +3,12 @@ name: batch
 # quote/0 Canvas API へ実送信するワークフロー。secrets を使うため
 # workflow_dispatch / schedule のみで起動する(PR では走らせない)。
 #
-# M3(天気連携)で毎日 0 時(JST)実行に変更。当日の天気予報を表示する。
+# M3(天気連携)で毎日 0 時(JST)実行に変更したのち、予報更新の反映と失敗時の
+# 早期復旧のため毎時実行に変更(0006 参照)。当日の天気予報を表示する。
 on:
   workflow_dispatch: # 手動実行(疎通確認用)
   schedule:
-    - cron: "0 15 * * *" # UTC 15:00 = JST 00:00(毎日)。JST は time.LoadLocation で明示取得
+    - cron: "0 * * * *" # 毎時 0 分(0006 参照)。当日判定の JST は time.LoadLocation で明示取得
 
 permissions:
   contents: read # 最小権限
